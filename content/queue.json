@@ -3920,10 +3920,35 @@
     ],
     "commentFacebook": "🕯️ It's the First Sunday of Advent! Light a candle and pray with us. Amen?\n\n📲 Download Call God free: https://www.call-god.com\n\n🙏 Stay connected with Call God:\n▶️ YouTube: https://www.youtube.com/@CallGodApp\n📸 Instagram: https://www.instagram.com/call.god_com/\n🎵 TikTok: https://www.tiktok.com/@appcallgod\n\n👍 Like this post, follow our pages and subscribe so you never miss a daily verse. God bless you! 🕊️",
     "commentInstagram": "🕯️ It's the First Sunday of Advent! Light a candle and pray with us. Amen?\n\n📲 Download Call God free: www.call-god.com\n\n🙏 Follow @call.god_com for your daily verse, and join us on:\n▶️ YouTube: @CallGodApp\n🎵 TikTok: @appcallgod\n\n❤️ Like, share and subscribe so you never miss a blessing. God bless you! 🕊️",
-    "status": "pending",
-    "result": null,
+    "status": "posted",
+    "result": {
+      "facebook": {
+        "id": "1826738165038380"
+      },
+      "facebookComment": {
+        "id": "1826738165038380_4232856673681477"
+      },
+      "instagram": {
+        "id": "18174316546464657"
+      },
+      "instagramComment": {
+        "id": "18445534543194608"
+      },
+      "youtube": {
+        "id": "rb0q-iohXd4",
+        "url": "https://youtu.be/rb0q-iohXd4"
+      },
+      "tiktok": {
+        "publishId": "v_inbox_file~v2.7713515907829696533",
+        "mode": "inbox",
+        "status": {
+          "status": "SEND_TO_USER_INBOX"
+        },
+        "summary": "draft sent to the TikTok inbox. Open TikTok, tap the notification, add the caption and post."
+      }
+    },
     "error": null,
-    "postedAt": null
+    "postedAt": "2026-11-29T09:02:23.787Z"
   },
   {
     "id": "2026-11-30-daily-verse-image",
