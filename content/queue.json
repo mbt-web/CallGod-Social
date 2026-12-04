@@ -4285,10 +4285,35 @@
     ],
     "commentFacebook": "👂 God hears you. Share your prayer below. We're praying too.\n\n📲 Download Call God free: https://www.call-god.com\n\n🙏 Stay connected with Call God:\n▶️ YouTube: https://www.youtube.com/@CallGodApp\n📸 Instagram: https://www.instagram.com/call.god_com/\n🎵 TikTok: https://www.tiktok.com/@appcallgod\n\n👍 Like this post, follow our pages and subscribe so you never miss a daily verse. God bless you! 🕊️",
     "commentInstagram": "👂 God hears you. Share your prayer below. We're praying too.\n\n📲 Download Call God free: www.call-god.com\n\n🙏 Follow @call.god_com for your daily verse, and join us on:\n▶️ YouTube: @CallGodApp\n🎵 TikTok: @appcallgod\n\n❤️ Like, share and subscribe so you never miss a blessing. God bless you! 🕊️",
-    "status": "pending",
-    "result": null,
+    "status": "posted",
+    "result": {
+      "facebook": {
+        "id": "2222661468628446"
+      },
+      "facebookComment": {
+        "id": "2222661468628446_2036768457460574"
+      },
+      "instagram": {
+        "id": "18156058198527473"
+      },
+      "instagramComment": {
+        "id": "18116421917595552"
+      },
+      "youtube": {
+        "id": "MtmxVSXtacc",
+        "url": "https://youtu.be/MtmxVSXtacc"
+      },
+      "tiktok": {
+        "publishId": "v_inbox_file~v2.7715371404182456340",
+        "mode": "inbox",
+        "status": {
+          "status": "SEND_TO_USER_INBOX"
+        },
+        "summary": "draft sent to the TikTok inbox. Open TikTok, tap the notification, add the caption and post."
+      }
+    },
     "error": null,
-    "postedAt": null
+    "postedAt": "2026-12-04T09:02:24.716Z"
   },
   {
     "id": "2026-12-05-daily-verse-image",
