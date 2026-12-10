@@ -4689,10 +4689,24 @@
       "facebook",
       "instagram"
     ],
-    "status": "pending",
-    "result": null,
+    "status": "posted",
+    "result": {
+      "facebook": {
+        "id": "122132374173433037",
+        "post_id": "1234653859733571_122132374197433037"
+      },
+      "facebookComment": {
+        "id": "122132374173433037_1176376305334935"
+      },
+      "instagram": {
+        "id": "18166286359438452"
+      },
+      "instagramComment": {
+        "id": "17973525186239171"
+      }
+    },
     "error": null,
-    "postedAt": null,
+    "postedAt": "2026-12-10T01:01:01.071Z",
     "commentFacebook": "🎶 Let your soul magnify the Lord today! What are you praising Him for?\n\n📲 Download Call God free: https://www.call-god.com\n\n🙏 Stay connected with Call God:\n▶️ YouTube: https://www.youtube.com/@CallGodApp\n📸 Instagram: https://www.instagram.com/call.god_com/\n🎵 TikTok: https://www.tiktok.com/@appcallgod\n\n👍 Like this post, follow our pages and subscribe so you never miss a daily verse. God bless you! 🕊️",
     "commentInstagram": "🎶 Let your soul magnify the Lord today! What are you praising Him for?\n\n📲 Download Call God free: www.call-god.com\n\n🙏 Follow @call.god_com for your daily verse, and join us on:\n▶️ YouTube: @CallGodApp\n🎵 TikTok: @appcallgod\n\n❤️ Like, share and subscribe so you never miss a blessing. God bless you! 🕊️"
   },
