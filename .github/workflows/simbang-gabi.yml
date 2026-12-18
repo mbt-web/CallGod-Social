@@ -1,0 +1,154 @@
+name: Simbang Gabi Posts
+
+# Posts the Simbang Gabi queue items (those with a "slot") at their Manila
+# times. Uses GitHub's own scheduler, so no cron-job.org jobs are needed.
+# GitHub can start scheduled runs a few minutes late, so each one is set
+# 5 minutes before its slot. Runs do nothing after Dec 25, 2026; delete this
+# file (or disable the workflow in the Actions tab) when Simbang Gabi is over.
+#
+# Manila time -> UTC (Manila is UTC+8):
+#   simbang-A        4:30 AM  -> 20:25 UTC the day before
+#   simbang-B       12:00 PM  -> 03:55 UTC
+#   simbang-C        6:00 PM  -> 09:55 UTC
+#   simbang-D        9:00 PM  -> 12:55 UTC
+#   simbang-dawn     7:00 AM Dec 24 -> 22:55 UTC Dec 23
+#   simbang-catchup  7:30 AM, 9:30 AM, 2:30, 3:30, 4:30, 7:30 and 10:30 PM
+
+on:
+  schedule:
+    - cron: "25 20 * * *"
+    - cron: "55 3 * * *"
+    - cron: "55 9 * * *"
+    - cron: "55 12 * * *"
+    - cron: "55 22 23 12 *"
+    - cron: "30 23,1,6,7,8,11,14 * * *"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Slot to post"
+        required: true
+        type: choice
+        options:
+          - simbang-catchup
+          - simbang-A
+          - simbang-B
+          - simbang-C
+          - simbang-D
+          - simbang-dawn
+      dry_run:
+        description: "Dry run (print only, post nothing)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+# Same group as the daily workflow: never two posting jobs at once.
+concurrency:
+  group: daily-social-post
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pick slot
+        id: slot
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT_SLOT: ${{ inputs.slot }}
+        run: |
+          case "$SCHEDULE" in
+            "25 20 * * *") SLOT=simbang-A ;;
+            "55 3 * * *") SLOT=simbang-B ;;
+            "55 9 * * *") SLOT=simbang-C ;;
+            "55 12 * * *") SLOT=simbang-D ;;
+            "55 22 23 12 *") SLOT=simbang-dawn ;;
+            "30 23,1,6,7,8,11,14 * * *") SLOT=simbang-catchup ;;
+            *) SLOT="$INPUT_SLOT" ;;
+          esac
+          TODAY=$(TZ=Asia/Manila date +%F)
+          if [ -n "$SCHEDULE" ] && [[ "$TODAY" > "2026-12-25" ]]; then
+            echo "Simbang Gabi is over ($TODAY). Nothing to do."
+            SLOT=""
+          fi
+          echo "Slot: ${SLOT:-none}"
+          echo "slot=$SLOT" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout repo
+        if: steps.slot.outputs.slot != ''
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        if: steps.slot.outputs.slot != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run poster script
+        if: steps.slot.outputs.slot != ''
+        env:
+          SLOT: ${{ steps.slot.outputs.slot }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+          META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+          META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+        run: node scripts/post-to-social.js
+
+      - name: Commit updated queue
+        if: always() && steps.slot.outputs.slot != '' && !inputs.dry_run
+        run: |
+          git config user.name "callgod-bot"
+          git config user.email "actions@github.com"
+          git add content/queue.json
+          if git diff --staged --quiet; then
+            echo "No queue changes to commit."
+            exit 0
+          fi
+          git commit -m "Update social queue (Simbang Gabi) [skip ci]"
+
+          git show HEAD~1:content/queue.json > /tmp/queue_base.json
+          cp content/queue.json /tmp/queue_ours.json
+
+          for attempt in 1 2 3 4 5; do
+            if git push; then
+              echo "Queue saved."
+              exit 0
+            fi
+            echo "Push rejected (attempt $attempt): main moved during this run. Merging by item id..."
+            git fetch origin main
+            git reset --hard origin/main
+            node -e '
+              const fs = require("fs");
+              const read = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
+              const base = read("/tmp/queue_base.json");
+              const ours = read("/tmp/queue_ours.json");
+              const cur = read("content/queue.json");
+              const baseById = new Map(base.map((i) => [i.id, JSON.stringify(i)]));
+              let applied = 0;
+              for (const item of ours) {
+                if (baseById.get(item.id) === JSON.stringify(item)) continue;
+                const idx = cur.findIndex((c) => c.id === item.id);
+                if (idx === -1) cur.push(item); else cur[idx] = item;
+                applied++;
+              }
+              fs.writeFileSync("content/queue.json", JSON.stringify(cur, null, 2) + "\n");
+              console.log("Applied " + applied + " changed item(s) onto latest main.");
+            '
+            git add content/queue.json
+            if git diff --staged --quiet; then
+              echo "Latest main already contains this run's changes."
+              exit 0
+            fi
+            git commit -m "Update social queue (Simbang Gabi) [skip ci]"
+            sleep $((attempt * 3))
+          done
+          echo "Could not save the queue after 5 attempts."
+          exit 1

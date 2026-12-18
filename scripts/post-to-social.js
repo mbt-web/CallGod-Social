@@ -14,6 +14,14 @@
  *   YOUTUBE_REFRESH_TOKEN    OAuth2 Refresh Token
  *   YOUTUBE_CLIENT_ID        OAuth2 Client ID
  *   YOUTUBE_CLIENT_SECRET    OAuth2 Client Secret
+ *
+ * OPTIONAL:
+ *   SLOT   Only post queue items whose "slot" matches (e.g. "simbang-A").
+ *          Without SLOT, items that have a slot are ignored, so the regular
+ *          daily image/video runs never pick them up. A slot starting with
+ *          "simbang-catchup" posts the oldest pending item in that slot,
+ *          whatever its date (one per run).
+ *   DRY_RUN=1  Print what would be posted; call no API, change nothing.
  */
 
 const fs = require("fs");
@@ -23,6 +31,10 @@ const { postToTikTok, TIKTOK_MODE } = require("./post-to-tiktok");
 const GRAPH_API_VERSION = "v21.0";
 const GRAPH_BASE = `https://graph.facebook.com/${GRAPH_API_VERSION}`;
 const QUEUE_PATH = path.join(__dirname, "..", "content", "queue.json");
+
+const SLOT = (process.env.SLOT || "").trim();
+const IS_CATCHUP = SLOT.startsWith("simbang-catchup");
+const DRY_RUN = process.env.DRY_RUN === "1";
 
 const PAGE_ACCESS_TOKEN = process.env.META_PAGE_ACCESS_TOKEN;
 const PAGE_ID = process.env.META_PAGE_ID;
@@ -74,6 +86,7 @@ const DEFAULT_COMMENT_INSTAGRAM = [
 ].join("\n");
 
 function assertEnv() {
+  if (DRY_RUN) return;
   const missing = [];
   if (!PAGE_ACCESS_TOKEN) missing.push("META_PAGE_ACCESS_TOKEN");
   if (!PAGE_ID) missing.push("META_PAGE_ID");
@@ -270,6 +283,38 @@ async function postToInstagram({ caption, mediaUrl, mediaType }) {
   }
 
   return publishIgContainer(creationId);
+}
+
+// Instagram Story (image or video). Stories take no caption and no comments.
+async function postToInstagramStory({ mediaUrl, mediaType }) {
+  const params = new URLSearchParams({
+    media_type: "STORIES",
+    access_token: PAGE_ACCESS_TOKEN,
+  });
+  params.set(mediaType === "video" ? "video_url" : "image_url", mediaUrl);
+  const res = await fetch(`${GRAPH_BASE}/${IG_USER_ID}/media`, { method: "POST", body: params });
+  const data = await res.json();
+  if (data.error) throw new Error(`Instagram Story (create container) error: ${data.error.message}`);
+
+  const isVideo = mediaType === "video";
+  const ready = await waitForIgContainerReady(data.id, {
+    intervalMs: isVideo ? IG_VIDEO_POLL_INTERVAL_MS : IG_IMAGE_POLL_INTERVAL_MS,
+    maxAttempts: isVideo ? IG_VIDEO_POLL_MAX_ATTEMPTS : IG_IMAGE_POLL_MAX_ATTEMPTS,
+    label: "story",
+  });
+  if (isVideo && !ready) throw new Error("Timed out waiting for Instagram Story video to finish processing.");
+  return publishIgContainer(data.id);
+}
+
+// Slot items are queued before their media is online. Check the file is
+// reachable before posting; if not, the item simply waits for a later run.
+async function mediaIsOnline(url) {
+  try {
+    const res = await fetch(url, { method: "HEAD" });
+    return res.ok;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -489,6 +534,13 @@ async function postItem(queue, nextIndex) {
 
   console.log(`Posting item "${item.id}" (${mediaType}) to: ${platforms.join(", ")}`);
 
+  if (DRY_RUN) {
+    console.log(`  [dry run] media: ${item.mediaUrl}`);
+    console.log(`  [dry run] caption:\n${item.caption.replace(/^/gm, "    ")}`);
+    if (item.commentFacebook) console.log(`  [dry run] FB comment: ${item.commentFacebook.split("\n")[0]}`);
+    return false;
+  }
+
   if (platforms.includes("facebook") && alreadyDone("facebook")) {
     console.log("⏭️  Facebook already posted for this item — skipping.");
   } else if (platforms.includes("facebook")) {
@@ -542,6 +594,19 @@ async function postItem(queue, nextIndex) {
     }
   }
 
+  if (platforms.includes("instagram_story") && alreadyDone("instagram_story")) {
+    console.log("⏭️  Instagram Story already posted for this item — skipping.");
+  } else if (platforms.includes("instagram_story")) {
+    try {
+      result.instagram_story = await postToInstagramStory({ ...item, mediaType });
+      console.log("✅ Posted Instagram Story:", result.instagram_story.id);
+    } catch (err) {
+      hadError = true;
+      errorMessage += `IG Story: ${err.message}. `;
+      console.error("❌ Instagram Story failed:", err.message);
+    }
+  }
+
   if (platforms.includes("youtube") && alreadyDone("youtube")) {
     console.log("⏭️  YouTube already posted for this item — skipping.");
   } else if (platforms.includes("youtube")) {
@@ -579,6 +644,45 @@ async function postItem(queue, nextIndex) {
   return hadError;
 }
 
+// ---------------- Slot runs (Simbang Gabi) ----------------
+
+// Timed slots (simbang-A, -B, -C, -D, -dawn): post the item dated today, if
+// its media is online. A pending one from an earlier day is marked skipped.
+// Catch-up slots: post the oldest pending item whose media is online,
+// whatever its date. One item per run either way.
+async function runSlot(queue, today, matchesType) {
+  const inSlot = (item) => item.slot === SLOT && item.status === "pending" && matchesType(item);
+
+  if (!IS_CATCHUP) {
+    queue.forEach((item, i) => {
+      const date = itemDate(item);
+      if (inSlot(item) && date && date < today) {
+        if (!DRY_RUN) queue[i] = { ...item, status: "skipped", skippedAt: new Date().toISOString() };
+        console.log(`⏭️  Skipped out-of-date ${item.id}`);
+      }
+    });
+  }
+
+  const candidates = queue
+    .map((item, i) => ({ item, i }))
+    .filter(({ item }) => inSlot(item) && (IS_CATCHUP || itemDate(item) === today));
+
+  if (!candidates.length) {
+    console.log(`No pending "${SLOT}" item${IS_CATCHUP ? "" : ` dated ${today}`}. Nothing to post.`);
+    return;
+  }
+
+  for (const { item, i } of candidates) {
+    if (!(await mediaIsOnline(item.mediaUrl))) {
+      console.log(`⏳ ${item.id}: media not uploaded yet (${item.mediaUrl}). Leaving it pending.`);
+      continue; // catch-up tries the next one; a timed slot has only one
+    }
+    const hadError = await postItem(queue, i);
+    if (hadError) process.exitCode = 1;
+    return;
+  }
+}
+
 // ---------------- Main ----------------
 
 async function main() {
@@ -587,14 +691,25 @@ async function main() {
   const typeFilter = process.env.MEDIA_TYPE_FILTER;
   const today = todayInManila();
   const matchesType = (item) => !typeFilter || (item.mediaType || "image") === typeFilter;
+  // Regular runs (no SLOT) never touch slot items; slot runs touch only their slot.
+  const matchesSlot = (item) => (SLOT ? item.slot === SLOT : !item.slot);
 
-  console.log(`Posting date (Manila): ${today}${typeFilter ? `, type: ${typeFilter}` : ""}`);
+  console.log(
+    `Posting date (Manila): ${today}${typeFilter ? `, type: ${typeFilter}` : ""}` +
+      `${SLOT ? `, slot: ${SLOT}` : ""}${DRY_RUN ? " [DRY RUN]" : ""}`
+  );
+
+  if (SLOT) {
+    await runSlot(queue, today, matchesType);
+    if (!DRY_RUN) saveQueue(queue);
+    return;
+  }
 
   // 1. Pending items from before today are out of date: skip them.
   const skipped = [];
   queue.forEach((item, i) => {
     const date = itemDate(item);
-    if (item.status === "pending" && matchesType(item) && date && date < today) {
+    if (item.status === "pending" && matchesType(item) && matchesSlot(item) && date && date < today) {
       queue[i] = { ...item, status: "skipped", skippedAt: new Date().toISOString() };
       skipped.push(item.id);
     }
@@ -608,7 +723,7 @@ async function main() {
 
   // 2. Post today's item (undated items are still allowed, in queue order).
   const nextIndex = queue.findIndex((item) => {
-    if (item.status !== "pending" || !matchesType(item)) return false;
+    if (item.status !== "pending" || !matchesType(item) || !matchesSlot(item)) return false;
     const date = itemDate(item);
     return !date || date === today;
   });
@@ -625,7 +740,7 @@ async function main() {
     await runTikTokBackfill(queue, today);
   }
 
-  saveQueue(queue);
+  if (!DRY_RUN) saveQueue(queue);
 
   if (hadError) {
     process.exit(1);
