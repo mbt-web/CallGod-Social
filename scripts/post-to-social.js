@@ -700,6 +700,14 @@ async function main() {
   );
 
   if (SLOT) {
+    // Merge the latest Simbang Gabi posts (scripts/simbang-gabi.json) into the
+    // queue first, so a pushed change to that file takes effect on the next run.
+    try {
+      require("child_process").execFileSync("node", [path.join(__dirname, "build-simbang-queue.js")], { stdio: "inherit" });
+      queue.splice(0, queue.length, ...loadQueue());
+    } catch (err) {
+      console.warn("⚠️ Could not refresh the Simbang Gabi queue:", err.message);
+    }
     await runSlot(queue, today, matchesType);
     if (!DRY_RUN) saveQueue(queue);
     return;

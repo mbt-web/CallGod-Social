@@ -8,6 +8,7 @@
  *   - Item already POSTED        -> left untouched.
  *   - Item pending / failed      -> caption, media, platforms, slot and
  *                                   comments refreshed from simbang-gabi.json.
+ *   - Item skipped, now in the catch-up slot -> back to "pending".
  *   - Not in the queue yet       -> appended as "pending".
  *
  * Each item has a "slot". Only the Simbang Gabi workflow
@@ -96,9 +97,11 @@ async function main() {
       stats.keptPosted.push(want.id);
       continue;
     }
-    const changed = FIELDS.some((k) => JSON.stringify(cur[k]) !== JSON.stringify(want[k]));
+    // A post that missed its slot and was moved into catch-up gets another chance.
+    const revive = cur.status === "skipped" && want.slot.startsWith("simbang-catchup");
+    const changed = revive || FIELDS.some((k) => JSON.stringify(cur[k]) !== JSON.stringify(want[k]));
     if (changed) {
-      queue[i] = { ...cur, ...want };
+      queue[i] = revive ? { ...cur, ...want, status: "pending", skippedAt: undefined } : { ...cur, ...want };
       stats.updated.push(want.id);
     } else {
       stats.unchanged++;

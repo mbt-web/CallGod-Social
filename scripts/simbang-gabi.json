@@ -4,13 +4,12 @@
     "night": 3,
     "post": "A",
     "slot": "simbang-catchup",
-    "caption": "Night 3. Joseph had a plan, and it fell apart in one night. Then God told him: don't be afraid. Immanuel. God with us, even in plan B.\n\n#SimbangGabi #SimbangGabi2026 #CallGod #Night3",
+    "caption": "In case you missed Night 3: Joseph had a plan, and it fell apart in one night. Then God told him: don't be afraid. Immanuel. God with us, even in plan B.\n\n#SimbangGabi #SimbangGabi2026 #CallGod #Night3",
     "mediaType": "image",
     "file": "simbang/N3_A.jpg",
     "platforms": [
       "facebook",
-      "instagram",
-      "instagram_story"
+      "instagram"
     ],
     "commentFacebook": "📲 Pray all nine nights with Call God: https://call-god.com/?src=simbanggabi-fb",
     "commentInstagram": "📲 Pray all nine nights with Call God: call-god.com (link in bio) 🕊️"
@@ -27,6 +26,36 @@
       "instagram",
       "youtube",
       "tiktok"
+    ],
+    "commentFacebook": "📲 Pray all nine nights with Call God: https://call-god.com/?src=simbanggabi-fb",
+    "commentInstagram": "📲 Pray all nine nights with Call God: call-god.com (link in bio) 🕊️"
+  },
+  {
+    "id": "2026-12-18-simbang-n3-D",
+    "night": 3,
+    "post": "D",
+    "slot": "simbang-catchup",
+    "caption": "In case you missed it: Night 3: Letting go of the plan 🕊️\n\nWhat plan are you letting go of? Tell us below and we'll pray for it.\n\nThe Gospel is read word for word from the World English Bible. AI-generated video.\n\n#SimbangGabi #SimbangGabi2026 #CallGod #Night3",
+    "mediaType": "video",
+    "file": "simbang/N3_D.mp4",
+    "platforms": [
+      "facebook",
+      "instagram"
+    ],
+    "commentFacebook": "📲 Pray all nine nights with Call God: https://call-god.com/?src=simbanggabi-fb",
+    "commentInstagram": "📲 Pray all nine nights with Call God: call-god.com (link in bio) 🕊️"
+  },
+  {
+    "id": "2026-12-18-simbang-n3-C",
+    "night": 3,
+    "post": "C",
+    "slot": "simbang-catchup",
+    "caption": "Anong plano ang hindi natuloy ngayong taon? Ganoon din si Jose. Ipagdasal natin mamaya ang mga planong kinailangan nating bitawan.\n\n#SimbangGabi #SimbangGabi2026 #CallGod #Night3",
+    "mediaType": "image",
+    "file": "simbang/N3_C.jpg",
+    "platforms": [
+      "facebook",
+      "instagram"
     ],
     "commentFacebook": "📲 Pray all nine nights with Call God: https://call-god.com/?src=simbanggabi-fb",
     "commentInstagram": "📲 Pray all nine nights with Call God: call-god.com (link in bio) 🕊️"
@@ -146,36 +175,6 @@
     "caption": "Kung nakaligtaan mo: Night 2: Praying for our families 🕊️\n\nIsulat sa comments ang pangalan ng pamilyang ipinagdarasal mo.\n\nAng Ebanghelyo ay binasa nang buo mula sa World English Bible. AI-generated na video.\n\n#SimbangGabi #SimbangGabi2026 #CallGod #Night2",
     "mediaType": "video",
     "file": "simbang/N2_D.mp4",
-    "platforms": [
-      "facebook",
-      "instagram"
-    ],
-    "commentFacebook": "📲 Pray all nine nights with Call God: https://call-god.com/?src=simbanggabi-fb",
-    "commentInstagram": "📲 Pray all nine nights with Call God: call-god.com (link in bio) 🕊️"
-  },
-  {
-    "id": "2026-12-18-simbang-n3-C",
-    "night": 3,
-    "post": "C",
-    "slot": "simbang-C",
-    "caption": "Anong plano ang hindi natuloy ngayong taon? Ganoon din si Jose. Ipagdasal natin mamaya ang mga planong kinailangan nating bitawan.\n\n#SimbangGabi #SimbangGabi2026 #CallGod #Night3",
-    "mediaType": "image",
-    "file": "simbang/N3_C.jpg",
-    "platforms": [
-      "facebook",
-      "instagram"
-    ],
-    "commentFacebook": "📲 Pray all nine nights with Call God: https://call-god.com/?src=simbanggabi-fb",
-    "commentInstagram": "📲 Pray all nine nights with Call God: call-god.com (link in bio) 🕊️"
-  },
-  {
-    "id": "2026-12-18-simbang-n3-D",
-    "night": 3,
-    "post": "D",
-    "slot": "simbang-D",
-    "caption": "Night 3: Letting go of the plan 🕊️\n\nWhat plan are you letting go of? Tell us below and we'll pray for it.\n\nThe Gospel is read word for word from the World English Bible. AI-generated video.\n\n#SimbangGabi #SimbangGabi2026 #CallGod #Night3",
-    "mediaType": "video",
-    "file": "simbang/N3_D.mp4",
     "platforms": [
       "facebook",
       "instagram"
