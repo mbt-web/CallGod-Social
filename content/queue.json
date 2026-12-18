@@ -5776,13 +5776,12 @@
   {
     "id": "2026-12-18-simbang-n3-A",
     "slot": "simbang-catchup",
-    "caption": "Night 3. Joseph had a plan, and it fell apart in one night. Then God told him: don't be afraid. Immanuel. God with us, even in plan B.\n\n#SimbangGabi #SimbangGabi2026 #CallGod #Night3",
+    "caption": "In case you missed Night 3: Joseph had a plan, and it fell apart in one night. Then God told him: don't be afraid. Immanuel. God with us, even in plan B.\n\n#SimbangGabi #SimbangGabi2026 #CallGod #Night3",
     "mediaType": "image",
     "mediaUrl": "https://raw.githubusercontent.com/mbt-web/CallGod-Assets/main/simbang/N3_A.jpg",
     "platforms": [
       "facebook",
-      "instagram",
-      "instagram_story"
+      "instagram"
     ],
     "commentFacebook": "📲 Pray all nine nights with Call God: https://call-god.com/?src=simbanggabi-fb",
     "commentInstagram": "📲 Pray all nine nights with Call God: call-god.com (link in bio) 🕊️",
@@ -5949,7 +5948,7 @@
   },
   {
     "id": "2026-12-18-simbang-n3-C",
-    "slot": "simbang-C",
+    "slot": "simbang-catchup",
     "caption": "Anong plano ang hindi natuloy ngayong taon? Ganoon din si Jose. Ipagdasal natin mamaya ang mga planong kinailangan nating bitawan.\n\n#SimbangGabi #SimbangGabi2026 #CallGod #Night3",
     "mediaType": "image",
     "mediaUrl": "https://raw.githubusercontent.com/mbt-web/CallGod-Assets/main/simbang/N3_C.jpg",
@@ -5966,8 +5965,8 @@
   },
   {
     "id": "2026-12-18-simbang-n3-D",
-    "slot": "simbang-D",
-    "caption": "Night 3: Letting go of the plan 🕊️\n\nWhat plan are you letting go of? Tell us below and we'll pray for it.\n\nThe Gospel is read word for word from the World English Bible. AI-generated video.\n\n#SimbangGabi #SimbangGabi2026 #CallGod #Night3",
+    "slot": "simbang-catchup",
+    "caption": "In case you missed it: Night 3: Letting go of the plan 🕊️\n\nWhat plan are you letting go of? Tell us below and we'll pray for it.\n\nThe Gospel is read word for word from the World English Bible. AI-generated video.\n\n#SimbangGabi #SimbangGabi2026 #CallGod #Night3",
     "mediaType": "video",
     "mediaUrl": "https://raw.githubusercontent.com/mbt-web/CallGod-Assets/main/simbang/N3_D.mp4",
     "platforms": [
@@ -5976,11 +5975,10 @@
     ],
     "commentFacebook": "📲 Pray all nine nights with Call God: https://call-god.com/?src=simbanggabi-fb",
     "commentInstagram": "📲 Pray all nine nights with Call God: call-god.com (link in bio) 🕊️",
-    "status": "skipped",
+    "status": "pending",
     "result": null,
     "error": null,
-    "postedAt": null,
-    "skippedAt": "2026-12-18T17:55:40.501Z"
+    "postedAt": null
   },
   {
     "id": "2026-12-19-simbang-n4-A",
@@ -5995,10 +5993,27 @@
     ],
     "commentFacebook": "📲 Pray all nine nights with Call God: https://call-god.com/?src=simbanggabi-fb",
     "commentInstagram": "📲 Pray all nine nights with Call God: call-god.com (link in bio) 🕊️",
-    "status": "pending",
-    "result": null,
+    "status": "posted",
+    "result": {
+      "facebook": {
+        "id": "122133451089433037",
+        "post_id": "1234653859733571_122133451113433037"
+      },
+      "facebookComment": {
+        "id": "122133451089433037_1843587206848912"
+      },
+      "instagram": {
+        "id": "17905297275615228"
+      },
+      "instagramComment": {
+        "id": "18137255416685584"
+      },
+      "instagram_story": {
+        "id": "18119594351623748"
+      }
+    },
     "error": null,
-    "postedAt": null
+    "postedAt": "2026-12-18T23:48:40.716Z"
   },
   {
     "id": "2026-12-19-simbang-n4-B",
