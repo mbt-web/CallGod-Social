@@ -6030,10 +6030,23 @@
     ],
     "commentFacebook": "📲 Pray all nine nights with Call God: https://call-god.com/?src=simbanggabi-fb",
     "commentInstagram": "📲 Pray all nine nights with Call God: call-god.com (link in bio) 🕊️",
-    "status": "pending",
-    "result": null,
+    "status": "posted",
+    "result": {
+      "facebook": {
+        "id": "1196889782763001"
+      },
+      "facebookComment": {
+        "id": "1196889782763001_1152525187672694"
+      },
+      "instagram": {
+        "id": "18462669772123564"
+      },
+      "instagramComment": {
+        "id": "18140633791754236"
+      }
+    },
     "error": null,
-    "postedAt": null
+    "postedAt": "2026-12-20T18:46:17.110Z"
   },
   {
     "id": "2026-12-17-simbang-n2-A",
